@@ -332,6 +332,77 @@
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('auxclick', onClick, true);
 
+  // ---- web vitals (LCP / INP / CLS) ---------------------------------------
+  // Best-effort: PerformanceObserver is everywhere modern browsers run, and a
+  // missing entry simply means that metric is not sampled for this visit.
+  function sendVital(name, value) {
+    if (!Number.isFinite(value) || value < 0) return;
+    send('vital', { n: name, d: Math.round(value), p: loc.pathname.slice(0, 300) }, true);
+  }
+
+  function observeVitals() {
+    try {
+      if (!win.PerformanceObserver) return;
+      new win.PerformanceObserver(function (list) {
+        for (var i = 0; i < list.getEntries().length; i++) {
+          var e = list.getEntries()[i];
+          if (e.entryType === 'largest-contentful-paint') sendVital('LCP', e.startTime);
+          else if (e.entryType === 'layout-shift' && !e.hadRecentInput) sendVital('CLS', e.value * 1000);
+          else if (e.entryType === 'event' && e.duration > 40) sendVital('INP', e.duration);
+        }
+      }).observe({ type: 'longtask', buffered: true });
+      new win.PerformanceObserver(function (list) {
+        var entries = list.getEntries();
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (e.entryType === 'largest-contentful-paint') sendVital('LCP', e.startTime);
+        }
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+      new win.PerformanceObserver(function (list) {
+        var entries = list.getEntries();
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (e.entryType === 'layout-shift' && !e.hadRecentInput) sendVital('CLS', e.value * 1000);
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+      new win.PerformanceObserver(function (list) {
+        var entries = list.getEntries();
+        var worst = 0;
+        for (var i = 0; i < entries.length; i++) worst = Math.max(worst, entries[i].duration);
+        if (worst > 40) sendVital('INP', worst);
+      }).observe({ type: 'event', durationThreshold: 40, buffered: true });
+    } catch (e) {}
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', observeVitals);
+  else observeVitals();
+
+  // ---- JavaScript errors ----------------------------------------------------
+  var lastError = { name: '', ts: 0 };
+  win.addEventListener('error', function (event) {
+    try {
+      var name = String((event.error && event.error.name) || event.message || 'Error').slice(0, 80);
+      var now = Date.now();
+      if (name === lastError.name && now - lastError.ts < 10_000) return; // one report per burst
+      lastError = { name: name, ts: now };
+      send('err', {
+        n: name,
+        m: String(event.message || '').slice(0, 300),
+        p: loc.pathname.slice(0, 300),
+      }, true);
+    } catch (e) {}
+  });
+  win.addEventListener('unhandledrejection', function (event) {
+    try {
+      var reason = event.reason;
+      var name = String((reason && reason.name) || 'UnhandledRejection').slice(0, 80);
+      send('err', {
+        n: name,
+        m: String((reason && reason.message) || reason || '').slice(0, 300),
+        p: loc.pathname.slice(0, 300),
+      }, true);
+    } catch (e) {}
+  });
+
   // ---- public API ---------------------------------------------------------
   function api(command, a, b) {
     if (command === 'goal' || command === 'track' || command === 'event') goal(a, b);

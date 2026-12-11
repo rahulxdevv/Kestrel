@@ -10,7 +10,7 @@
     "noEmit": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": ["@cloudflare/workers-types", "node"]
+    "types": ["@cloudflare/workers-types", "node", "vite/client"]
   },
   "include": ["src", "test", "vite.config.ts", "vitest.config.ts"]
 }

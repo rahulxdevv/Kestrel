@@ -7,16 +7,22 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = any>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+export async function api<T = any>(
+  path: string,
+  init?: RequestInit & { json?: unknown },
+): Promise<T> {
   const res = await fetch(path, {
     ...init,
-    credentials: 'same-origin',
-    headers: init?.json !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    credentials: "same-origin",
+    headers:
+      init?.json !== undefined
+        ? { "Content-Type": "application/json" }
+        : undefined,
     body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
   });
   const data: any = await res.json().catch(() => ({}));
-  if (res.status === 401 && !path.startsWith('/api/auth')) {
-    window.dispatchEvent(new Event('kestrel:logout'));
+  if (res.status === 401 && !path.startsWith("/api/auth")) {
+    window.dispatchEvent(new Event("kestrel:logout"));
   }
   if (!res.ok) throw new ApiError(res.status, data.error ?? res.statusText);
   return data as T;
@@ -57,7 +63,7 @@ export interface Kpis {
 
 export interface LiveActivity {
   ts: number;
-  type: 'pageview' | 'goal' | 'outbound' | 'sale';
+  type: "pageview" | "goal" | "outbound" | "sale";
   name: string | null;
   path: string;
   visitor_id: string | null;
@@ -70,6 +76,7 @@ export interface LiveActivity {
   sale_id?: string | null;
   amount?: number | null;
   currency?: string | null;
+  renewal?: boolean;
 }
 
 export interface LivePoint {
@@ -131,7 +138,7 @@ export interface ContentRow {
 }
 
 export interface TimeseriesData {
-  dim: 'goal' | 'page';
+  dim: "goal" | "page";
   buckets: string[];
   rows: Record<string, string | number>[];
   series: { key: string; label: string; total: number }[];
@@ -157,7 +164,11 @@ export interface ContentData {
 }
 
 export interface Overview {
-  range: { from: number; to: number; granularity: 'hour' | 'day' | 'week' | 'month' };
+  range: {
+    from: number;
+    to: number;
+    granularity: "hour" | "day" | "week" | "month";
+  };
   currency: string;
   decimals: number;
   current: Kpis;
@@ -172,6 +183,7 @@ export interface Overview {
     returningVisitors: number;
     revenue: number;
     payments: number;
+    customers?: number;
     topSource?: string | null;
     topChannel?: string | null;
     topVisitors?: number;
@@ -179,6 +191,10 @@ export interface Overview {
     topReferrerVisitors?: number;
     topPath?: string | null;
     topPathVisitors?: number;
+    /** Average session duration in the bucket, in milliseconds. */
+    avgDuration?: number;
+    /** Distinct sessions started in the bucket. */
+    sessions?: number;
   }[];
 }
 
@@ -202,24 +218,25 @@ export interface Query {
 }
 
 export const RANGE_PRESETS: { value: string; label: string }[] = [
-  { value: 'today', label: 'Today' },
-  { value: 'yesterday', label: 'Yesterday' },
-  { value: '24h', label: 'Last 24 hours' },
-  { value: '48h', label: 'Last 2 days' },
-  { value: '7d', label: 'Last 7 days' },
-  { value: '30d', label: 'Last 30 days' },
-  { value: '90d', label: 'Last 90 days' },
-  { value: '12m', label: 'Last 12 months' },
-  { value: 'all', label: 'All time' },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "24h", label: "Last 24 hours" },
+  { value: "48h", label: "Last 2 days" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "12m", label: "Last 12 months" },
+  { value: "all", label: "All time" },
 ];
 
 export function qs(q: Query, extra: Record<string, string | number> = {}) {
   const p = new URLSearchParams();
-  p.set('period', q.period);
-  if (q.from) p.set('from', q.from);
-  if (q.to) p.set('to', q.to);
-  if (q.granularity) p.set('granularity', q.granularity);
-  if (Object.keys(q.filters).length) p.set('filters', JSON.stringify(q.filters));
+  p.set("period", q.period);
+  if (q.from) p.set("from", q.from);
+  if (q.to) p.set("to", q.to);
+  if (q.granularity) p.set("granularity", q.granularity);
+  if (Object.keys(q.filters).length)
+    p.set("filters", JSON.stringify(q.filters));
   for (const [k, v] of Object.entries(extra)) p.set(k, String(v));
   return p.toString();
 }
