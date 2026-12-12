@@ -788,7 +788,17 @@ app.all("/api/*", (c) => c.json({ error: "not found" }, 404));
 // Old snippets keep working after the rename.
 app.get("/js/script.js", (c) => c.redirect("/js/kestrel.js", 308));
 
-app.get("/", (c) => c.env.ASSETS.fetch(new URL("/home.html", c.req.url)));
+app.get("/", async (c) => {
+  const res = await c.env.ASSETS.fetch(new URL("/home.html", c.req.url));
+  const ct = res.headers.get("content-type") || "";
+  if (!res.ok || !ct.includes("text/html")) return res;
+  const rawSiteUrl = (c.env as { SITE_URL?: string }).SITE_URL?.trim();
+  const origin = rawSiteUrl ? rawSiteUrl.replace(/\/+$/, "") : new URL(c.req.url).origin;
+  const html = (await res.text()).replaceAll("https://kestrel.rahulxdevv.com", origin);
+  const headers = new Headers(res.headers);
+  headers.delete("content-length");
+  return new Response(html, { status: res.status, headers });
+});
 // The share page is the same SPA shell, in read-only mode.
 app.get("/share/:token", (c) => c.env.ASSETS.fetch(new URL("/app", c.req.url)));
 
