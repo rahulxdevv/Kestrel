@@ -12,7 +12,7 @@ import { qs, type AiData } from "../lib/api";
 import { useDash } from "../lib/context";
 import { bucketLabel, fmtNumber, fmtPct } from "../lib/format";
 import { useApi } from "../lib/useApi";
-import { Favicon } from "./Icons";
+import { SourceIcon } from "./Icons";
 
 /**
  * Which assistant sent the visit. Gartner-style "AI visibility" tabs (answers / indexing / training)
@@ -135,7 +135,8 @@ export function AiPanel() {
                 i === 0 ? "bg-stone-100/80" : "hover:bg-stone-50"
               }`}
             >
-              <Favicon
+              <SourceIcon
+                source={source.label}
                 domain={source.label ? domainForSource(source.label) : null}
                 size={16}
               />

@@ -26,7 +26,7 @@ export function Dropdown({
   }, [open]);
   return (
     <div className={`relative flex ${className}`} ref={ref}>
-      <button type="button" className="flex" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className={className.includes('w-full') ? 'flex w-full' : 'flex'} onClick={() => setOpen((o) => !o)}>
         {button}
       </button>
       {open && (

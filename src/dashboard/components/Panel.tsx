@@ -170,7 +170,7 @@ function Bars({
                 ? money(r.revenue, true)
                 : fmtNumber(r.visitors)}
             </div>
-            <div className="pointer-events-none absolute left-1/2 top-full z-30 mt-1 hidden w-60 -translate-x-1/2 rounded-xl border px-3 py-2 text-xs shadow-lg group-hover:block kl-tooltip">
+            <div className="pointer-events-none absolute bottom-full right-2 z-30 mb-1.5 hidden w-56 rounded-xl border px-3 py-2 text-xs shadow-xl group-hover:block kl-tooltip">
               <div className="mb-1 truncate font-medium">
                 {r.label ?? "(none)"}
               </div>

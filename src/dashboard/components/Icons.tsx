@@ -3,6 +3,7 @@ import { createAvatar } from "@dicebear/core";
 import * as lorelei from "@dicebear/lorelei";
 import {
   siAndroid,
+  siApple,
   siArc,
   siBaidu,
   siBluesky,
@@ -43,6 +44,21 @@ import {
   siYcombinator,
   siYoutube,
 } from "simple-icons";
+import { FcGoogle, FcLinux } from "react-icons/fc";
+import {
+  FaAndroid,
+  FaApple,
+  FaBrave,
+  FaChrome,
+  FaEdge,
+  FaFirefoxBrowser,
+  FaLinkedin,
+  FaOpera,
+  FaSafari,
+  FaWindows,
+  FaYahoo,
+} from "react-icons/fa6";
+import { RiEdgeNewFill, RiOpenaiFill } from "react-icons/ri";
 import { domainForSource } from "../../shared/sources";
 import { Icon } from "./NavIcons";
 
@@ -55,6 +71,7 @@ export function Favicon({
   size?: number;
   fallback?: ReactNode;
 }) {
+  const [broken, setBroken] = useState(false);
   if (!domain) {
     return (
       <span
@@ -67,6 +84,21 @@ export function Favicon({
     );
   }
   const host = domain.split("/")[0].replace(/^www\./, "");
+  if (!broken && host.includes(".") && !host.includes("localhost")) {
+    return (
+      <img
+        src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`}
+        width={size}
+        height={size}
+        alt=""
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="shrink-0 rounded-[4px] object-contain"
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      />
+    );
+  }
   const label = (host.split(".")[0] || host).slice(0, 1).toUpperCase();
   const hash =
     [...host].reduce(
@@ -124,31 +156,128 @@ export function SourceIcon({
   domain?: string | null;
   size?: number;
 }) {
-  if (!source || source === "Direct/None") return <Favicon size={size} />;
-  const local = LOCAL_SOURCE_ICONS[source];
-  if (local) return <LocalBrandIcon icon={local} size={size ?? 18} />;
-  const brand = SOURCE_BRANDS[source];
+  const s = size ?? 16;
+  const raw = (source ?? "").trim();
+  const lower = raw.toLowerCase();
+  if (!raw || lower === "direct/none" || lower === "direct") {
+    return <Favicon size={s} />;
+  }
+  if (lower === "google" || lower.includes("google.")) {
+    return <FcGoogle size={s} className="shrink-0" aria-label="Google" />;
+  }
+  if (lower === "yahoo" || lower.includes("yahoo.com")) {
+    return <FaYahoo size={s} color="#6001D2" className="shrink-0" aria-label="Yahoo" />;
+  }
+  if (lower.includes("linkedin")) {
+    return <FaLinkedin size={s} color="#0A66C2" className="shrink-0" aria-label="LinkedIn" />;
+  }
+  if (lower.includes("chatgpt") || lower.includes("openai")) {
+    return <RiOpenaiFill size={s} className="shrink-0 text-ink" aria-label="ChatGPT" />;
+  }
+  if (lower === "bing" || lower.includes("bing.com")) {
+    return <Favicon domain="bing.com" size={s} />;
+  }
+  const local = LOCAL_SOURCE_ICONS[raw] ?? findBrand(LOCAL_SOURCE_ICONS, lower);
+  if (local) return <LocalBrandIcon icon={local} size={s} />;
+  const brand = SOURCE_BRANDS[raw];
   if (brand)
     return (
       <SourceBrandIcon
-        key={source}
+        key={raw}
         slug={brand.slug}
         color={brand.color}
-        source={source}
+        source={raw}
         domain={domain}
-        size={size ?? 18}
+        size={s}
       />
     );
   return (
     <Favicon
       domain={
-        domainForSource(source) ??
+        domainForSource(raw) ??
         domain ??
-        (source.includes(".") ? source : null)
+        (raw.includes(".") ? raw : null)
       }
-      size={size}
+      size={s}
     />
   );
+}
+
+/** Official Bing geometric blue mark. */
+function BingColorMark({ size }: { size: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className="shrink-0"
+      role="img"
+      aria-label="Bing"
+    >
+      <path fill="#008373" d="M5 3v16.5l4.2 2.4 9.8-5.6v-4.2l-6.4-2.3 1.4 3.5 2.4 1.1-7.2 4.1V5.2L5 3z" />
+    </svg>
+  );
+}
+
+/** Official Yahoo purple Y! mark. */
+function YahooColorMark({ size }: { size: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className="shrink-0"
+      role="img"
+      aria-label="Yahoo"
+    >
+      <path fill="#6001D2" d="M3 5h4.2l3.1 7.1L13.5 5H17l-5.6 11.4V20H8.1v-3.6L3 5zm14.5 9.2 2.5-7h2.4l-2.5 7h-2.4zm-.4 3.3a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0z" />
+    </svg>
+  );
+}
+
+/** Official 4-color Google G mark. */
+function GoogleColorMark({ size }: { size: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className="shrink-0"
+      role="img"
+      aria-label="Google"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46c-.28 1.5-1.12 2.77-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.94-2.89l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29a7.17 7.17 0 0 1 0-4.58V6.6H1.27a12 12 0 0 0 0 10.8l4-3.11z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4 3.11c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Check if a hex brand color is too dark to be seen on a dark charcoal surface.
+ * Those marks render with `currentColor` so they adapt cleanly to both themes.
+ */
+function isDarkHex(hex: string): boolean {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return lum < 55;
 }
 
 const SOURCE_BRANDS: Record<string, { slug: string; color: string }> = {
@@ -196,11 +325,14 @@ function SourceBrandIcon({
         viewBox="0 0 24 24"
         width={size}
         height={size}
-        className="shrink-0"
+        className={`shrink-0 ${isDarkHex(color) ? "text-ink" : ""}`}
         role="img"
         aria-label={source}
       >
-        <path fill={`#${color}`} d={brand.path} />
+        <path
+          fill={isDarkHex(color) ? "currentColor" : `#${color}`}
+          d={brand.path}
+        />
       </svg>
     );
   // Brands simple-icons 16 does not ship (LinkedIn, Bing, Yahoo…): a favicon
@@ -274,45 +406,72 @@ export function BrowserIcon({
   name: string | null;
   size?: number;
 }) {
-  const brand = name ? LOCAL_BROWSER_ICONS[name] : null;
+  const s = size ?? 18;
+  const key = (name ?? "").trim().toLowerCase();
+  if (key.includes("chrome") || key.includes("chromium")) {
+    return <FaChrome size={s} color="#4285F4" className="shrink-0" aria-label="Chrome" />;
+  }
+  if (key.includes("edge")) {
+    return <RiEdgeNewFill size={s} color="#0078D4" className="shrink-0" aria-label="Edge" />;
+  }
+  if (key.includes("firefox")) {
+    return <FaFirefoxBrowser size={s} color="#FF7139" className="shrink-0" aria-label="Firefox" />;
+  }
+  if (key.includes("safari")) {
+    return <FaSafari size={s} color="#006CFF" className="shrink-0" aria-label="Safari" />;
+  }
+  if (key.includes("brave")) {
+    return <FaBrave size={s} color="#FB542B" className="shrink-0" aria-label="Brave" />;
+  }
+  if (key.includes("opera")) {
+    return <FaOpera size={s} color="#FF1B2D" className="shrink-0" aria-label="Opera" />;
+  }
+  const brand = key ? findBrand(LOCAL_BROWSER_ICONS, key) : null;
   return brand ? (
-    <LocalBrandIcon icon={brand} size={size ?? 18} />
+    <LocalBrandIcon icon={brand} size={s} />
   ) : (
-    <Favicon size={size} fallback={<Icon name="browser" size={size ?? 18} />} />
+    <Favicon size={s} fallback={<Icon name="browser" size={s} />} />
   );
 }
 
 export function OSIcon({ name, size }: { name: string | null; size?: number }) {
-  if (name === "Windows") return <WindowsMark size={size ?? 18} />;
-  const brand = name ? LOCAL_OS_ICONS[name] : null;
+  const s = size ?? 18;
+  const key = (name ?? "").trim().toLowerCase();
+  if (key.includes("windows")) {
+    return <FaWindows size={s} color="#00A4EF" className="shrink-0" aria-label="Windows" />;
+  }
+  if (key.includes("mac") || key === "ios" || key.includes("ipados") || key.includes("iphone") || key.includes("ipad")) {
+    return <FaApple size={s} className="shrink-0 text-ink" aria-label={name ?? "Apple"} />;
+  }
+  if (key.includes("android")) {
+    return <FaAndroid size={s} color="#3DDC84" className="shrink-0" aria-label="Android" />;
+  }
+  if (key.includes("linux") || key.includes("ubuntu")) {
+    return <FcLinux size={s} className="shrink-0" aria-label="Linux" />;
+  }
+  const brand = key ? findBrand(LOCAL_OS_ICONS, key) : null;
   return brand ? (
-    <LocalBrandIcon icon={brand} size={size ?? 18} />
+    <LocalBrandIcon icon={brand} size={s} />
   ) : (
-    <Favicon size={size} fallback={<Icon name="cpu" size={size ?? 18} />} />
+    <Favicon size={s} fallback={<Icon name="cpu" size={s} />} />
   );
 }
 
-function WindowsMark({ size }: { size: number }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className="shrink-0"
-      aria-hidden="true"
-    >
-      <path fill="#f35325" d="M2 4.8 10.7 3.6v8H2z" />
-      <path fill="#81bc06" d="m12 3.4 10-1.4v9.6H12z" />
-      <path fill="#05a6f0" d="M2 13h8.7v8L2 19.8z" />
-      <path fill="#ffba08" d="M12 13h10v9.5l-10-1.4z" />
-    </svg>
-  );
+function findBrand(
+  map: Record<string, LocalBrand>,
+  lowerKey: string,
+): LocalBrand | null {
+  for (const [k, v] of Object.entries(map)) {
+    const lk = k.toLowerCase();
+    if (lowerKey === lk || lowerKey.includes(lk)) return v;
+  }
+  return null;
 }
 
 /** OpenAI's mark is not in simple-icons 16; drawn from the official logo geometry. */
 const OPENAI_MARK: LocalBrand = {
   title: "ChatGPT",
-  hex: "10a37f",
+  hex: "000000",
   path: "M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6 6 0 0 0 10.74 0a6.06 6.06 0 0 0-5.78 4.21 6 6 0 0 0-4 2.9 6.06 6.06 0 0 0 .75 7.07 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9A6 6 0 0 0 13.24 24a6.06 6.06 0 0 0 5.78-4.22 6 6 0 0 0 4-2.9 6.06 6.06 0 0 0-.74-7.06zm-9.06 12.61a4.5 4.5 0 0 1-2.9-1.05l.14-.08 4.78-2.76a.78.78 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.52 4.52 0 0 1-4.47 4.51zM3.6 18.31a4.47 4.47 0 0 1-.54-3.02l.14.09 4.78 2.76a.78.78 0 0 0 .78 0l5.84-3.37v2.33a.07.07 0 0 1-.03.06l-4.83 2.79a4.5 4.5 0 0 1-6.14-1.64zM2.34 6.37a4.5 4.5 0 0 1 2.36-1.97v5.68a.78.78 0 0 0 .39.68l5.81 3.35-2.02 1.17a.07.07 0 0 1-.07 0l-4.83-2.79a4.5 4.5 0 0 1-1.64-6.12zm16.69 3.88-5.84-3.38 2.02-1.16a.07.07 0 0 1 .07 0l4.83 2.79a4.51 4.51 0 0 1-.68 8.1v-5.67a.79.79 0 0 0-.4-.68zm2.01-3.02-.14-.09-4.77-2.77a.78.78 0 0 0-.79 0L9.5 7.74V5.41a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66zM8.31 12.86l-2.02-1.17a.07.07 0 0 1-.04-.05V6.06a4.5 4.5 0 0 1 2.33-3.94v5.68a.78.78 0 0 0 .39.67l5.84 3.37-2.02 1.17a.07.07 0 0 1-.07 0zm1.1-2.36 2.91-1.68 2.92 1.68v3.37l-2.92 1.68-2.91-1.68z",
 };
 
@@ -351,24 +510,26 @@ const LOCAL_BROWSER_ICONS: Record<string, LocalBrand> = {
   Vivaldi: siVivaldi,
 };
 const LOCAL_OS_ICONS: Record<string, LocalBrand> = {
-  "Mac OS": siMacos,
-  iOS: siIos,
-  iPadOS: siIos,
+  "Mac OS": siApple,
+  macOS: siApple,
+  iOS: siApple,
+  iPadOS: siApple,
   Android: siAndroid,
   Linux: siLinux,
 };
 
 function LocalBrandIcon({ icon, size }: { icon: LocalBrand; size: number }) {
+  const adapt = isDarkHex(icon.hex);
   return (
     <svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      className="shrink-0"
+      className={`shrink-0 ${adapt ? "text-ink" : ""}`}
       role="img"
       aria-label={icon.title}
     >
-      <path fill={`#${icon.hex}`} d={icon.path} />
+      <path fill={adapt ? "currentColor" : `#${icon.hex}`} d={icon.path} />
     </svg>
   );
 }

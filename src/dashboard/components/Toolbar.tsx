@@ -108,7 +108,14 @@ export function Toolbar({
   const [to, setTo] = useState(q.to ?? "");
   const [filterDim, setFilterDim] = useState<string | null>(null);
   const [filterValue, setFilterValue] = useState("");
+  const [copied, setCopied] = useState(false);
   const updated = useUpdatedAgo(overview ? Date.now() : null, loading);
+
+  function shareUrl() {
+    navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
 
   const label =
     q.period === "custom"
@@ -142,18 +149,28 @@ export function Toolbar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      {/* Left: page title with logo mark, updated hint, period stepper with presets and granularity. */}
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex items-center gap-2">
-          <Icon name="sidebar" size={16} className="text-stone-400" />
-          <div className="truncate text-[15px] font-semibold tracking-tight">
-            {SECTION_TITLES[active] ?? "Overview"}
-          </div>
+      {/* Left: sidebar toggle button + page title. */}
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("kestrel:toggle-sidebar"))}
+          aria-label="Toggle sidebar"
+          title="Toggle sidebar ([)"
+          className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-ink lg:flex"
+        >
+          <Icon name="sidebar" size={16} />
+        </button>
+        <div className="truncate text-[14.5px] font-semibold tracking-tight text-ink">
+          {SECTION_TITLES[active] ?? "Overview"}
         </div>
-        <span className="hidden items-center gap-1.5 text-[11.5px] text-stone-400 sm:flex">
-          {updated}
+      </div>
+
+      {/* Right: updated timestamp + refresh, stepper circles, rounded pills, trailing icon actions. */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 hidden items-center gap-1 text-[11.5px] text-stone-400 sm:flex">
+          <span>{updated}</span>
           <button
-            className={`inline-flex h-6 w-6 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-ink ${loading ? "kl-spin-slow" : ""}`}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-ink ${loading ? "kl-spin-slow" : ""}`}
             onClick={onRefresh}
             aria-label="Refresh data"
             title="Refresh"
@@ -164,7 +181,7 @@ export function Toolbar({
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -173,28 +190,35 @@ export function Toolbar({
             </svg>
           </button>
         </span>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {/* Period stepper: arrows page back/forward, middle opens presets, custom range, granularity. */}
-        <div className="flex h-9 items-stretch rounded-xl border border-stone-200 bg-white shadow-card">
-          <button
-            className="flex w-9 items-center justify-center rounded-l-xl text-stone-400 transition hover:bg-stone-100 hover:text-ink disabled:opacity-30"
-            onClick={() => shift(-1)}
-            disabled={!overview}
-            aria-label="Previous period"
-          >
-            <Icon name="chevronLeft" size={15} />
-          </button>
-          <Dropdown
-            button={
-              <span className="flex h-full items-center gap-1.5 px-3 text-[13px] font-medium text-ink transition hover:bg-stone-100">
-                <Icon name="calendar" size={13} className="text-stone-400" />
-                {label}
-                <Chevron />
-              </span>
-            }
-          >
+        {/* Separate prev / next circular steppers. */}
+        <button
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition hover:border-stone-300 hover:bg-stone-100 hover:text-ink disabled:opacity-35"
+          onClick={() => shift(-1)}
+          disabled={!overview}
+          aria-label="Previous period"
+        >
+          <Icon name="chevronLeft" size={14} />
+        </button>
+        <button
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-400 transition hover:border-stone-300 hover:bg-stone-100 hover:text-ink disabled:opacity-35"
+          onClick={() => shift(1)}
+          disabled={!canForward}
+          aria-label="Next period"
+        >
+          <Icon name="chevronRight" size={14} />
+        </button>
+
+        {/* Date range pill. */}
+        <Dropdown
+          button={
+            <span className="flex h-8 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 text-[12.5px] font-medium text-ink transition hover:border-stone-300 hover:bg-stone-100">
+              <Icon name="calendar" size={13} className="text-stone-400" />
+              <span>{label}</span>
+              <Chevron />
+            </span>
+          }
+        >
             {(close) => (
               <>
                 {RANGE_PRESETS.map((p) => (
@@ -272,33 +296,18 @@ export function Toolbar({
               </>
             )}
           </Dropdown>
-          <button
-            className="flex w-9 items-center justify-center rounded-r-xl text-stone-400 transition hover:bg-stone-100 hover:text-ink disabled:opacity-30"
-            onClick={() => shift(1)}
-            disabled={!canForward}
-            aria-label="Next period"
-          >
-            <Icon name="chevronRight" size={15} />
-          </button>
-        </div>
 
-        {/* Compare: shows how the current period trends against the previous
-            one, and the button jumps back to that earlier window. */}
+        {/* Compare pill. */}
         <Dropdown
           align="right"
           button={
-            <span className="flex h-9 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-[13px] font-medium shadow-card transition hover:bg-stone-100">
+            <span className="flex h-8 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 text-[12.5px] font-medium text-ink transition hover:border-stone-300 hover:bg-stone-100">
               <Icon
                 name="compare"
                 size={13}
-                className={
-                  overview &&
-                  overview.current.visitors < overview.previous.visitors
-                    ? "text-down"
-                    : "text-up"
-                }
+                className="text-stone-400"
               />
-              vs previous
+              <span>vs previous period</span>
             </span>
           }
         >
@@ -367,22 +376,34 @@ export function Toolbar({
           )}
         </Dropdown>
 
-        {/* Filters: pick a dimension, apply a value, chips render below the bar. */}
-        {!readOnly && active !== "realtime" && (
+        {/* Filters pill. */}
+        {active !== "realtime" && (
           <Dropdown
             align="right"
             button={
               <span
-                className={`flex h-9 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium shadow-card transition ${
+                className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition ${
                   filterCount
                     ? "border-revenue/40 bg-revenue/10 text-revenue"
-                    : "border-stone-200 bg-white hover:bg-stone-100"
+                    : "border-stone-200 bg-white text-ink hover:border-stone-300 hover:bg-stone-100"
                 }`}
               >
-                <Icon name="filter" size={13} />
-                Filter
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="text-stone-400"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                <span>Filter</span>
                 {filterCount > 0 && (
-                  <span className="rounded-md bg-revenue px-1 text-[10.5px] font-semibold text-white">
+                  <span className="rounded-full bg-revenue px-1.5 text-[10px] font-semibold text-white">
                     {filterCount}
                   </span>
                 )}
@@ -469,35 +490,40 @@ export function Toolbar({
           </Dropdown>
         )}
 
-        {/* Online now pill: navigates to the Live view. */}
+        {/* Online now pill with orange live dot. */}
         <button
-          className="flex h-9 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-[13px] font-medium shadow-card transition hover:bg-stone-100"
+          className="flex h-8 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 text-[12.5px] font-medium transition hover:border-stone-300 hover:bg-stone-100"
           onClick={() => navigate(`/site/${site.id}/realtime`)}
           title="Visitors online in the last 5 minutes"
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full ${online > 0 ? "animate-pulse bg-emerald-500" : "bg-stone-300"}`}
+            className={`h-2 w-2 rounded-full ${online > 0 ? "bg-rust" : "bg-stone-300"}`}
           />
-          <span className="tabular-nums">{fmtNumber(online)}</span>
-          <span className="text-stone-400">online</span>
+          <span className="font-semibold tabular-nums text-ink">
+            {fmtNumber(online)}
+          </span>
+          <span className="font-normal text-stone-400">online</span>
         </button>
 
-        {/* Export + fullscreen share the trailing slot. */}
-        {!readOnly && (
-          <Dropdown
-            align="right"
-            button={
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white shadow-card transition hover:bg-stone-100">
-                <Icon name="download" size={15} className="text-stone-500" />
-              </span>
-            }
-          >
-            {(close) => (
-              <>
-                <div className="px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-stone-400">
-                  Download CSV
-                </div>
-                {[
+        {/* Bare trailing export + share icons. */}
+        <Dropdown
+          align="right"
+          button={
+            <span
+              className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-ink"
+              title="Download CSV"
+            >
+              <Icon name="download" size={15} />
+            </span>
+          }
+        >
+          {(close) => (
+            <>
+              <div className="px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-stone-400">
+                {readOnly ? "Exports disabled in demo" : "Download CSV"}
+              </div>
+              {!readOnly &&
+                [
                   { type: "series", dim: "", label: "Overview series" },
                   { type: "breakdown", dim: "page", label: "Pages" },
                   { type: "breakdown", dim: "channel", label: "Channels" },
@@ -515,10 +541,18 @@ export function Toolbar({
                     {e.label}
                   </a>
                 ))}
-              </>
-            )}
-          </Dropdown>
-        )}
+            </>
+          )}
+        </Dropdown>
+        <button
+          type="button"
+          onClick={shareUrl}
+          aria-label="Copy link"
+          title={copied ? "Copied link" : "Copy link"}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-ink"
+        >
+          <Icon name={copied ? "check" : "share"} size={15} />
+        </button>
       </div>
     </div>
   );

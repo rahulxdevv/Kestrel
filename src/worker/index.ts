@@ -49,6 +49,7 @@ import {
   uptime as uptimeReport,
 } from "./health";
 import {
+  mockAlerts,
   mockErrors,
   mockEvents,
   mockPerformance,
@@ -702,12 +703,29 @@ app.delete("/api/sites/:id/uptime/checks/:cid", async (c) => {
   return c.json({ ok: true });
 });
 app.get("/api/sites/:id/alerts", async (c) =>
-  c.json(await listAlertRules(c.env.DB, c.get("site").id)),
+  c.json(
+    isDemoCtx(c)
+      ? mockAlerts()
+      : await listAlertRules(c.env.DB, c.get("site").id),
+  ),
 );
 app.post("/api/sites/:id/alerts", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const res = await saveAlertRule(c.env.DB, c.get("site"), body);
   return c.json(res, "error" in res ? 400 : 201);
+});
+app.patch("/api/sites/:id/alerts/:aid", async (c) => {
+  const body = await c.req
+    .json<{ enabled?: boolean }>()
+    .catch(() => ({}) as { enabled?: boolean });
+  const aid = c.req.param("aid");
+  const enabled = body.enabled ? 1 : 0;
+  await c.env.DB.prepare(
+    "UPDATE alert_rules SET enabled = ? WHERE id = ? AND site_id = ?",
+  )
+    .bind(enabled, aid, c.get("site").id)
+    .run();
+  return c.json({ ok: true, id: aid, enabled: Boolean(enabled) });
 });
 app.delete("/api/sites/:id/alerts/:aid", async (c) => {
   await deleteAlertRule(c.env.DB, c.get("site"), c.req.param("aid"));

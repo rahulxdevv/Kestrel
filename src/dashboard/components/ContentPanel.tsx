@@ -132,7 +132,7 @@ export function ContentPanel({
         {shown.map((row, i) => (
           <div
             key={`${row.source}-${row.campaign}-${row.content}-${row.entryPage}-${i}`}
-            className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-stone-100/60 [&+&]:border-t [&+&]:border-stone-100"
+            className="group flex items-center gap-3 rounded-lg px-4 py-2.5 transition hover:bg-stone-100/60"
           >
             <ContentIcon row={row} />
             <div className="min-w-0 flex-1">

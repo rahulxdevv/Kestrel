@@ -8,6 +8,7 @@ export interface Dash {
   decimals: number;
   money: (minor: number, compact?: boolean) => string;
   addFilter: (key: string, value: string) => void;
+  setGranularity?: (g: 'hour' | 'day' | 'week' | 'month') => void;
   openVisitor: (visitorId: string) => void;
   /** API prefix: `/api/sites/<id>` for the app, `/api/public/<token>` for shared dashboards. */
   apiBase: string;

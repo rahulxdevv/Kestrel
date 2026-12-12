@@ -16,13 +16,16 @@ setWorkerUrl(workerUrl);
 const STYLE = "https://tiles.openfreemap.org/styles/bright";
 
 /**
- * Repaint the whole style as dark charcoal: every symbol layer (labels) is hidden,
- * but land and water stay visible with subtle warm tones so geography reads clearly.
- * The orange visitor dots pop against the muted background.
+ * Repaint the whole style as warm charcoal: every symbol layer (labels) is hidden,
+ * while land, ocean and borders have clear tonal separation so the globe reads
+ * as a solid Earth instead of blending into the panel background.
+ *
+ * Note: OpenFreeMap's `bright` style uses the `background` layer as the base
+ * landmass and paints `water` polygons on top, so `background` must be land.
  */
-const CHARCOAL_LAND = "#2e2a25";
-const CHARCOAL_WATER = "#1e1d1a";
-const CHARCOAL_LINE = "#3a3630";
+const CHARCOAL_LAND = "#38332c";
+const CHARCOAL_WATER = "#151412";
+const CHARCOAL_LINE = "#524c44";
 
 function repaintDark(map: MapLibreMap) {
   const style = map.getStyle();
@@ -35,29 +38,38 @@ function repaintDark(map: MapLibreMap) {
       }
       continue;
     }
-    const id = layer.id;
-    const prop = id.includes("water")
-      ? "fill-color"
-      : ["fill", "line"].includes(layer.type)
-        ? `${layer.type}-color`
-        : null;
-    if (!prop) continue;
+    const id = layer.id.toLowerCase();
+    if (layer.type === "background") {
+      try {
+        map.setPaintProperty(layer.id, "background-color", CHARCOAL_LAND);
+      } catch {
+        /* skip */
+      }
+      continue;
+    }
+    const isWater =
+      id.includes("water") ||
+      id.includes("ocean") ||
+      id.includes("river") ||
+      id.includes("lake") ||
+      id.includes("sea");
     try {
-      const color =
-        prop === "fill-color" && id.includes("water")
-          ? CHARCOAL_WATER
-          : prop === "line-color"
-            ? CHARCOAL_LINE
-            : CHARCOAL_LAND;
-      map.setPaintProperty(id, prop as any, color);
+      if (layer.type === "fill") {
+        map.setPaintProperty(
+          layer.id,
+          "fill-color",
+          isWater ? CHARCOAL_WATER : CHARCOAL_LAND,
+        );
+      } else if (layer.type === "line") {
+        map.setPaintProperty(
+          layer.id,
+          "line-color",
+          isWater ? "#26231f" : CHARCOAL_LINE,
+        );
+      }
     } catch {
       /* layer does not carry this paint property; skip it */
     }
-  }
-  try {
-    map.setPaintProperty("background", "background-color", CHARCOAL_WATER);
-  } catch {
-    /* no background layer in the style */
   }
 }
 
@@ -126,6 +138,11 @@ export default function MapCanvas({
       if (mode === "globe") {
         try {
           map.setProjection({ type: "globe" });
+          map.setSky({
+            "sky-color": "#1e1d1a",
+            "horizon-color": "#3c3730",
+            "atmosphere-blend": 0.35,
+          } as any);
         } catch {
           /* older browsers keep the flat projection, still a real map */
         }

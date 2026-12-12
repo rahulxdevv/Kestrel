@@ -16,30 +16,30 @@
 :root {
   --k-paper: #1e1d1a;
   --k-deep: #151412;
-  --k-card: #23211e;
-  --k-card-hover: #2b2925;
+  --k-card: #1e1d1a;
+  --k-card-hover: #262521;
   --k-well: #1a1917;
-  --k-border: rgba(240, 238, 234, 0.09);
+  --k-border: rgba(240, 238, 234, 0.11);
   --k-border-strong: rgba(240, 238, 234, 0.16);
   --k-ink: #f0eeea;
   --k-muted: #9a968f;
   --k-faint: #6e6a64;
   --k-rust: #ff7a2e;
   --k-rust-deep: #f2600c;
-  --k-up: #00d593;
-  --k-down: #fe6567;
-  --k-amber: #b7791f;
-  --k-teal: #0d9488;
-  --k-purple: #a7a1f2;
-  --k-line: #35332e;
-  /* Chart series: purple visitors, orange revenue, teal pageviews,
-     green new, amber duration — the CrispStats chart combo. */
-  --k-chart-visitors: #8a84d8;
-  --k-chart-revenue: #ff7a2e;
+  --k-up: #00d294;
+  --k-down: #ff6568;
+  --k-amber: #e0a83a;
+  --k-teal: #2dd4bf;
+  --k-purple: #8f8cf5;
+  --k-line: #302e29;
+  /* Chart series matching CrispStats: orange visitors line, indigo revenue bars,
+     teal pageviews, green new, gold duration. */
+  --k-chart-visitors: #ff7a2e;
+  --k-chart-revenue: #8f8cf5;
   --k-chart-pageviews: #2dd4bf;
-  --k-chart-new: #00d593;
-  --k-chart-duration: #e2b45f;
-  --k-chart-grid: #2b2925;
+  --k-chart-new: #00d294;
+  --k-chart-duration: #e0a83a;
+  --k-chart-grid: rgba(240, 238, 234, 0.08);
   --k-chart-crosshair: #4a473f;
   --k-chart-empty: #2b2925;
 }
@@ -69,36 +69,45 @@ html {
   background: #4a473f;
 }
 body {
-  font-feature-settings: 'tnum' 1;
+  font-feature-settings: 'ss01' 1, 'cv11' 1, 'tnum' 1;
   -webkit-font-smoothing: antialiased;
+}
+
+/* CrispStats inset main panel inside the warm stage frame */
+.kl-stage {
+  background-color: var(--k-deep);
+}
+.kl-panel-frame {
+  background-color: var(--k-paper);
+  border-color: var(--k-border);
 }
 
 /* Light mode keeps the same components with an inverted, warm palette. */
 [data-theme='light'] {
-  --k-paper: #f5f4f1;
-  --k-deep: #efece6;
-  --k-card: #fffefe;
-  --k-card-hover: #f3eded;
-  --k-well: #f1efeb;
-  --k-border: rgba(30, 29, 26, 0.1);
-  --k-border-strong: rgba(30, 29, 26, 0.18);
-  --k-ink: #1e1d1a;
+  --k-paper: #ffffff;
+  --k-deep: #f5f4f1;
+  --k-card: #ffffff;
+  --k-card-hover: #f5f4f1;
+  --k-well: #f2f0ec;
+  --k-border: rgba(35, 33, 30, 0.11);
+  --k-border-strong: rgba(35, 33, 30, 0.16);
+  --k-ink: #23211e;
   --k-muted: #6e6a64;
   --k-faint: #9a968f;
   --k-rust: #f2600c;
-  --k-rust-deep: #d4530a;
-  --k-up: #0d9488;
-  --k-down: #e11d48;
+  --k-rust-deep: #c2410c;
+  --k-up: #007956;
+  --k-down: #bf000f;
   --k-amber: #b7791f;
   --k-teal: #0d9488;
-  --k-purple: #7c6fd4;
+  --k-purple: #4b47c9;
   --k-line: #e6e2db;
-  --k-chart-visitors: #7c6fd4;
-  --k-chart-revenue: #f2600c;
+  --k-chart-visitors: #f2600c;
+  --k-chart-revenue: #4b47c9;
   --k-chart-pageviews: #0d9488;
-  --k-chart-new: #0d9488;
+  --k-chart-new: #007956;
   --k-chart-duration: #b7791f;
-  --k-chart-grid: #e6e2db;
+  --k-chart-grid: rgba(35, 33, 30, 0.08);
   --k-chart-crosshair: #c9c4ba;
   --k-chart-empty: #ddd9d0;
 }
@@ -184,160 +193,211 @@ body {
 
 /* The stone ramp is used everywhere for surfaces and text. Under the
    default (dark) theme it maps onto the warm charcoal palette; the light
-   overrides below flip it back. One set of rules skins every card, table,
-   chip and dropdown without per-component variants. */
-.bg-white { background-color: var(--k-card); }
-.bg-white\/70 { background-color: color-mix(in srgb, var(--k-card) 70%, transparent); }
-.bg-white\/95 { background-color: color-mix(in srgb, var(--k-card) 95%, transparent); }
-.bg-paper { background-color: var(--k-paper); }
-.bg-paper\/90 { background-color: color-mix(in srgb, var(--k-paper) 90%, transparent); }
-.bg-stone-50 { background-color: var(--k-well); }
-.bg-stone-50\/60 { background-color: color-mix(in srgb, var(--k-well) 60%, transparent); }
-.bg-stone-50\/70 { background-color: color-mix(in srgb, var(--k-well) 70%, transparent); }
-.bg-stone-100 { background-color: #2b2925; }
-.bg-stone-100\/80 { background-color: rgba(43, 41, 37, 0.8); }
-.bg-stone-200 { background-color: #35332e; }
-.bg-stone-300 { background-color: #3f3d37; }
-.bg-stone-500 { background-color: #56534b; }
-.bg-stone-950\/80 { background-color: rgba(13, 12, 11, 0.8); }
-/* Hover surfaces sit on --k-card, so a white pill (toolbar buttons, filter
-   chips, dropdown items) never flashes a white block on the dark theme. */
-.hover\:bg-stone-50:hover { background-color: var(--k-card-hover); }
-.hover\:bg-stone-100:hover { background-color: var(--k-card-hover); }
-.hover\:bg-stone-200\/70:hover { background-color: rgba(53, 51, 46, 0.7); }
-.hover\:bg-white:hover { background-color: var(--k-card-hover); }
-.hover\:bg-white\/70:hover { background-color: color-mix(in srgb, var(--k-card-hover) 70%, transparent); }
+   overrides below flip it back. Prefixed with `html` so specificity beats
+   Tailwind v3's generated variant rules (which Tailwind emits AFTER this
+   section and would otherwise clobber hover:/focus:/group-hover: states
+   back to white/light-grey). */
+html .bg-white { background-color: var(--k-card); }
+html .bg-white\/70 { background-color: color-mix(in srgb, var(--k-card) 70%, transparent); }
+html .bg-white\/95 { background-color: color-mix(in srgb, var(--k-card) 95%, transparent); }
+html .bg-paper { background-color: var(--k-paper); }
+html .bg-paper\/85 { background-color: color-mix(in srgb, var(--k-paper) 85%, transparent); }
+html .bg-paper\/90 { background-color: color-mix(in srgb, var(--k-paper) 90%, transparent); }
+html .bg-stone-50 { background-color: var(--k-well); }
+html .bg-stone-50\/60 { background-color: color-mix(in srgb, var(--k-well) 60%, transparent); }
+html .bg-stone-50\/70 { background-color: color-mix(in srgb, var(--k-well) 70%, transparent); }
+html .bg-stone-100 { background-color: #2b2925; }
+html .bg-stone-100\/80 { background-color: rgba(43, 41, 37, 0.8); }
+html .bg-stone-200 { background-color: #35332e; }
+html .bg-stone-200\/70 { background-color: rgba(53, 51, 46, 0.7); }
+html .bg-stone-300 { background-color: #3f3d37; }
+html .bg-stone-400 { background-color: #4a473f; }
+html .bg-stone-500 { background-color: #56534b; }
+html .bg-stone-950\/80 { background-color: rgba(13, 12, 11, 0.8); }
+/* Hover surfaces sit on --k-card-hover, so a white pill (toolbar buttons,
+   filter chips, dropdown items) never flashes a white block on the dark theme. */
+html .hover\:bg-stone-50:hover { background-color: var(--k-card-hover); }
+html .hover\:bg-stone-100:hover { background-color: var(--k-card-hover); }
+html .hover\:bg-stone-100\/60:hover { background-color: color-mix(in srgb, var(--k-card-hover) 70%, transparent); }
+html .hover\:bg-stone-200\/70:hover { background-color: rgba(53, 51, 46, 0.7); }
+html .hover\:bg-white:hover { background-color: var(--k-card-hover); }
+html .hover\:bg-white\/70:hover { background-color: color-mix(in srgb, var(--k-card-hover) 70%, transparent); }
+html .group:hover .group-hover\:bg-white { background-color: var(--k-card-hover); }
 
-.text-white { color: #fffefe; }
-.text-stone-400 { color: var(--k-faint); }
-.text-stone-500 { color: var(--k-muted); }
-.text-stone-600 { color: var(--k-muted); }
-.text-stone-700 { color: var(--k-ink); }
-.text-stone-800 { color: var(--k-ink); }
-.text-stone-900 { color: var(--k-ink); }
-[data-theme='light'] .text-stone-900 { color: #1c1b18; }
-.hover\:text-stone-800:hover { color: var(--k-ink); }
+html .text-white { color: #fffefe; }
+html .text-stone-400 { color: var(--k-faint); }
+html .text-stone-500 { color: var(--k-muted); }
+html .text-stone-600 { color: var(--k-muted); }
+html .text-stone-700 { color: var(--k-ink); }
+html .text-stone-800 { color: var(--k-ink); }
+html .text-stone-900 { color: var(--k-ink); }
+html[data-theme='light'] .text-stone-900 { color: #1c1b18; }
+html .hover\:text-ink:hover { color: var(--k-ink); }
+html .hover\:text-stone-500:hover { color: var(--k-muted); }
+html .hover\:text-stone-700:hover { color: var(--k-ink); }
+html .hover\:text-stone-800:hover { color: var(--k-ink); }
+html .group:hover .group-hover\:text-stone-500 { color: var(--k-muted); }
 
-.border-stone-100 { border-color: var(--k-border); }
-.border-stone-200 { border-color: var(--k-border-strong); }
-.border-stone-200\/80 { border-color: var(--k-border); }
-.border-stone-200\/70 { border-color: var(--k-border); }
-.border-stone-300 { border-color: var(--k-border-strong); }
-.divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--k-border); }
+html .border-stone-100 { border-color: var(--k-border); }
+html .border-stone-200 { border-color: var(--k-border-strong); }
+html .border-stone-200\/80 { border-color: var(--k-border); }
+html .border-stone-200\/70 { border-color: var(--k-border); }
+html .border-stone-300 { border-color: var(--k-border-strong); }
+html .hover\:border-stone-200:hover { border-color: var(--k-border-strong); }
+html .hover\:border-stone-300:hover { border-color: rgba(240, 238, 234, 0.28); }
+html .focus\:border-stone-300:focus { border-color: rgba(240, 238, 234, 0.28); }
+html .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--k-border); }
 .card { border-color: var(--k-border); }
 .btn { border-color: var(--k-border-strong); }
-.ring-stone-100 { --tw-ring-color: var(--k-border); }
-.ring-stone-300\/70 { --tw-ring-color: var(--k-border-strong); }
+html .ring-white { --tw-ring-color: var(--k-card); }
+html .ring-stone-100 { --tw-ring-color: var(--k-border); }
+html .ring-stone-200 { --tw-ring-color: var(--k-border-strong); }
+html .ring-stone-300 { --tw-ring-color: var(--k-border-strong); }
+html .ring-stone-300\/70 { --tw-ring-color: var(--k-border-strong); }
 
 /* The semantic brand tokens flip with the theme so dark mode never renders
    ink-on-ink. */
-.text-ink { color: var(--k-ink); }
-.bg-ink { background-color: var(--k-ink); }
-.text-rust { color: var(--k-rust); }
-.bg-rust { background-color: var(--k-rust); }
-.text-revenue { color: var(--k-chart-revenue); }
-.border-revenue\/30 { border-color: color-mix(in srgb, var(--k-chart-revenue) 30%, transparent); }
-[data-theme='light'] .text-revenue { color: var(--k-rust-deep); }
+html .text-ink { color: var(--k-ink); }
+html .bg-ink { background-color: var(--k-ink); }
+html .border-ink { border-color: var(--k-ink); }
+html .text-rust { color: var(--k-rust); }
+html .bg-rust { background-color: var(--k-rust); }
+html .text-revenue { color: var(--k-chart-revenue); }
+html .border-revenue\/30 { border-color: color-mix(in srgb, var(--k-chart-revenue) 30%, transparent); }
+html[data-theme='light'] .text-revenue { color: var(--k-rust-deep); }
 
 /* Status tints on the charcoal surface. */
-.bg-amber-50 { background-color: rgba(183, 121, 31, 0.16); }
-.bg-amber-50\/70 { background-color: rgba(183, 121, 31, 0.11); }
-.bg-amber-100 { background-color: rgba(183, 121, 31, 0.3); }
-.border-amber-200, .border-amber-200\/70 { border-color: rgba(183, 121, 31, 0.35); }
-.ring-amber-200 { --tw-ring-color: rgba(183, 121, 31, 0.35); }
-.text-amber-900 { color: #e2b45f; }
-.text-amber-800 { color: #d9a521; }
-.text-amber-700 { color: #d9a521; }
-.text-amber-400 { color: #e2b45f; }
-.bg-amber-400 { background-color: #d9a521; }
-.bg-amber-300\/80 { background-color: rgba(226, 180, 95, 0.8); }
-.group:hover .group-hover\:bg-amber-400 { background-color: #e2b45f; }
-.bg-emerald-50 { background-color: rgba(0, 213, 147, 0.12); }
-.ring-emerald-200 { --tw-ring-color: rgba(0, 213, 147, 0.35); }
-.text-emerald-700 { color: #2ee6a8; }
-.text-emerald-600 { color: #2ee6a8; }
-.bg-emerald-500, .bg-green-500 { background-color: #00d593; }
-.bg-emerald-400 { background-color: #2ee6a8; }
-.bg-red-50 { background-color: rgba(254, 101, 103, 0.12); }
-.text-red-600 { color: #fe6567; }
-.text-red-700 { color: #ff8f91; }
-.bg-red-500 { background-color: #fe6567; }
-.bg-red-300 { background-color: #8a3236; }
-.hover\:bg-red-50:hover { background-color: rgba(254, 101, 103, 0.1); }
-.text-violet-700 { color: #a7a1f2; }
-.text-violet-400 { color: #8a84d8; }
-.border-violet-400 { border-color: #8a84d8; }
-.bg-sky-400 { background-color: var(--k-chart-visitors); }
-.bg-orange-400 { background-color: var(--k-chart-revenue); }
-.bg-orange-50 { background-color: rgba(255, 122, 46, 0.14); }
-.text-orange-700 { color: #ff9a5c; }
-.bg-lime-50 { background-color: rgba(0, 213, 147, 0.09); }
-.text-lime-700 { color: #52ddae; }
-.bg-visitorsSoft { background-color: rgba(167, 161, 242, 0.16); }
-.bg-revenueSoft { background-color: rgba(255, 122, 46, 0.18); }
-.text-stone-300 { color: var(--k-faint); }
-[data-theme='light'] .text-stone-300 { color: #b3ada2; }
+html .bg-amber-50 { background-color: rgba(183, 121, 31, 0.16); }
+html .bg-amber-50\/70 { background-color: rgba(183, 121, 31, 0.11); }
+html .bg-amber-100 { background-color: rgba(183, 121, 31, 0.3); }
+html .border-amber-200, html .border-amber-200\/70 { border-color: rgba(183, 121, 31, 0.35); }
+html .ring-amber-200 { --tw-ring-color: rgba(183, 121, 31, 0.35); }
+html .text-amber-900 { color: #e2b45f; }
+html .text-amber-800 { color: #d9a521; }
+html .text-amber-700 { color: #d9a521; }
+html .text-amber-400 { color: #e2b45f; }
+html .bg-amber-400 { background-color: #d9a521; }
+html .bg-amber-300\/80 { background-color: rgba(226, 180, 95, 0.8); }
+html .group:hover .group-hover\:bg-amber-400 { background-color: #e2b45f; }
+html .bg-emerald-50 { background-color: rgba(0, 213, 147, 0.12); }
+html .border-emerald-200 { border-color: rgba(0, 213, 147, 0.32); }
+html .ring-emerald-200 { --tw-ring-color: rgba(0, 213, 147, 0.35); }
+html .text-emerald-700 { color: #2ee6a8; }
+html .text-emerald-600 { color: #2ee6a8; }
+html .bg-emerald-500, html .bg-green-500 { background-color: #00d593; }
+html .bg-emerald-400 { background-color: #2ee6a8; }
+html .bg-red-50 { background-color: rgba(254, 101, 103, 0.12); }
+html .border-red-200, html .border-red-200\/80 { border-color: rgba(254, 101, 103, 0.32); }
+html .text-red-500 { color: #fe6567; }
+html .text-red-600 { color: #fe6567; }
+html .text-red-700 { color: #ff8f91; }
+html .hover\:text-red-600:hover { color: #ff8f91; }
+html .bg-red-500 { background-color: #fe6567; }
+html .bg-red-300 { background-color: #8a3236; }
+html .hover\:bg-red-50:hover { background-color: rgba(254, 101, 103, 0.14); }
+html .group:hover .group-hover\:bg-red-400 { background-color: #fe6567; }
+html .bg-rose-50 { background-color: rgba(254, 101, 103, 0.14); }
+html .hover\:bg-rose-100:hover { background-color: rgba(254, 101, 103, 0.24); }
+html .text-rose-500 { color: #ff8f91; }
+html .text-rose-600 { color: #ff8f91; }
+html .text-rose-800 { color: #ffb3b5; }
+html .text-violet-800 { color: #c4bfff; }
+html .text-violet-700 { color: #a7a1f2; }
+html .text-violet-400 { color: #8a84d8; }
+html .border-violet-400 { border-color: #8a84d8; }
+html .bg-sky-400 { background-color: var(--k-chart-visitors); }
+html .bg-orange-400 { background-color: var(--k-chart-revenue); }
+html .bg-orange-50 { background-color: rgba(255, 122, 46, 0.14); }
+html .text-orange-700 { color: #ff9a5c; }
+html .bg-lime-50 { background-color: rgba(0, 213, 147, 0.09); }
+html .text-lime-700 { color: #52ddae; }
+html .bg-visitorsSoft { background-color: rgba(255, 122, 46, 0.14); }
+html .bg-revenueSoft { background-color: rgba(143, 140, 245, 0.16); }
+html .bg-revenueSoft\/40 { background-color: rgba(143, 140, 245, 0.08); }
+html .bg-revenueSoft\/50 { background-color: rgba(143, 140, 245, 0.1); }
+html .bg-revenue\/10 { background-color: rgba(143, 140, 245, 0.12); }
+html .text-stone-300 { color: var(--k-faint); }
+html[data-theme='light'] .text-stone-300 { color: #b3ada2; }
 /* Light theme: flip the ramp back onto the warm paper palette. Text and
    border rules above already read from the --k-* variables, so only the
-   literal surfaces need overriding here. */
-[data-theme='light'] .bg-white { background-color: var(--k-card); }
-[data-theme='light'] .bg-stone-100 { background-color: #e9e6df; }
-[data-theme='light'] .bg-stone-100\/80 { background-color: rgba(233, 230, 223, 0.8); }
-[data-theme='light'] .bg-stone-200 { background-color: #ddd9d0; }
-[data-theme='light'] .hover\:bg-stone-100:hover { background-color: #e9e6df; }
-[data-theme='light'] .hover\:bg-stone-200\/70:hover { background-color: rgba(221, 217, 208, 0.7); }
+   literal surfaces and hover states need overriding here. */
+html[data-theme='light'] .bg-white { background-color: var(--k-card); }
+html[data-theme='light'] .bg-stone-100 { background-color: #e9e6df; }
+html[data-theme='light'] .bg-stone-100\/80 { background-color: rgba(233, 230, 223, 0.8); }
+html[data-theme='light'] .bg-stone-200 { background-color: #ddd9d0; }
+html[data-theme='light'] .bg-stone-200\/70 { background-color: rgba(221, 217, 208, 0.7); }
+html[data-theme='light'] .bg-stone-300 { background-color: #dcd7cd; }
+html[data-theme='light'] .bg-stone-400 { background-color: #c9c4ba; }
+html[data-theme='light'] .bg-stone-500 { background-color: #a29d92; }
+html[data-theme='light'] .hover\:bg-stone-100:hover { background-color: #e9e6df; }
+html[data-theme='light'] .hover\:bg-stone-100\/60:hover { background-color: rgba(233, 230, 223, 0.6); }
+html[data-theme='light'] .hover\:bg-stone-200\/70:hover { background-color: rgba(221, 217, 208, 0.7); }
+html[data-theme='light'] .hover\:border-stone-300:hover { border-color: rgba(35, 33, 30, 0.28); }
+html[data-theme='light'] .focus\:border-stone-300:focus { border-color: rgba(35, 33, 30, 0.28); }
 
 /* Light status tints. */
-[data-theme='light'] .bg-amber-50 { background-color: rgba(183, 121, 31, 0.12); }
-[data-theme='light'] .bg-amber-50\/70 { background-color: rgba(183, 121, 31, 0.08); }
-[data-theme='light'] .bg-amber-100 { background-color: rgba(183, 121, 31, 0.18); }
-[data-theme='light'] .border-amber-200, [data-theme='light'] .border-amber-200\/70 { border-color: rgba(183, 121, 31, 0.3); }
-[data-theme='light'] .ring-amber-200 { --tw-ring-color: rgba(183, 121, 31, 0.3); }
-[data-theme='light'] .text-amber-900 { color: #8a5a12; }
-[data-theme='light'] .text-amber-800 { color: #8a5a12; }
-[data-theme='light'] .text-amber-700 { color: #9c6413; }
-[data-theme='light'] .text-amber-400 { color: #b7791f; }
-[data-theme='light'] .bg-amber-400 { background-color: #d9a521; }
-[data-theme='light'] .bg-amber-300\/80 { background-color: rgba(217, 165, 33, 0.7); }
-[data-theme='light'] .group:hover .group-hover\:bg-amber-400 { background-color: #b7791f; }
-[data-theme='light'] .bg-emerald-50 { background-color: rgba(13, 148, 136, 0.12); }
-[data-theme='light'] .ring-emerald-200 { --tw-ring-color: rgba(13, 148, 136, 0.3); }
-[data-theme='light'] .text-emerald-700 { color: #0f766e; }
-[data-theme='light'] .text-emerald-600 { color: #0d9488; }
-[data-theme='light'] .bg-emerald-500, [data-theme='light'] .bg-green-500 { background-color: #0d9488; }
-[data-theme='light'] .bg-emerald-400 { background-color: #14b8a6; }
-[data-theme='light'] .bg-red-50 { background-color: rgba(225, 29, 72, 0.1); }
-[data-theme='light'] .text-red-600 { color: #e11d48; }
-[data-theme='light'] .text-red-700 { color: #be123c; }
-[data-theme='light'] .bg-red-500 { background-color: #e11d48; }
-[data-theme='light'] .bg-red-300 { background-color: #fda4af; }
-[data-theme='light'] .hover\:bg-red-50:hover { background-color: rgba(225, 29, 72, 0.08); }
-[data-theme='light'] .text-violet-700 { color: #6d5bd0; }
-[data-theme='light'] .text-violet-400 { color: #8f83e0; }
-[data-theme='light'] .border-violet-400 { border-color: #8f83e0; }
-[data-theme='light'] .bg-orange-50 { background-color: rgba(242, 96, 12, 0.08); }
-[data-theme='light'] .text-orange-700 { color: #c2410c; }
-[data-theme='light'] .bg-lime-50 { background-color: rgba(13, 148, 136, 0.09); }
-[data-theme='light'] .text-lime-700 { color: #14b8a6; }
-[data-theme='light'] .bg-visitorsSoft { background-color: rgba(124, 111, 212, 0.14); }
-[data-theme='light'] .bg-revenueSoft { background-color: rgba(255, 122, 46, 0.16); }
-[data-theme='light'] .bg-stone-950\/80 { background-color: rgba(255, 254, 254, 0.95); }
-[data-theme='light'] .bg-stone-300 { background-color: #dcd7cd; }
-[data-theme='light'] .bg-stone-500 { background-color: #a29d92; }
-[data-theme='light'] .hover\:bg-amber-400:hover { background-color: #b7791f; }
-[data-theme='light'] .hover\:bg-red-400:hover { background-color: #fb7185; }
-[data-theme='light'] .bg-slate-950\/70 { background-color: rgba(255, 254, 254, 0.75); }
-[data-theme='light'] .hover\:bg-slate-900:hover { background-color: rgba(240, 238, 234, 0.9); }
-[data-theme='light'] .bg-stone-900\/30 { background-color: rgba(30, 29, 26, 0.25); }
-[data-theme='light'] .text-revenue { color: var(--k-rust-deep); }
+html[data-theme='light'] .bg-amber-50 { background-color: rgba(183, 121, 31, 0.12); }
+html[data-theme='light'] .bg-amber-50\/70 { background-color: rgba(183, 121, 31, 0.08); }
+html[data-theme='light'] .bg-amber-100 { background-color: rgba(183, 121, 31, 0.18); }
+html[data-theme='light'] .border-amber-200, html[data-theme='light'] .border-amber-200\/70 { border-color: rgba(183, 121, 31, 0.3); }
+html[data-theme='light'] .ring-amber-200 { --tw-ring-color: rgba(183, 121, 31, 0.3); }
+html[data-theme='light'] .text-amber-900 { color: #8a5a12; }
+html[data-theme='light'] .text-amber-800 { color: #8a5a12; }
+html[data-theme='light'] .text-amber-700 { color: #9c6413; }
+html[data-theme='light'] .text-amber-400 { color: #b7791f; }
+html[data-theme='light'] .bg-amber-400 { background-color: #d9a521; }
+html[data-theme='light'] .bg-amber-300\/80 { background-color: rgba(217, 165, 33, 0.7); }
+html[data-theme='light'] .group:hover .group-hover\:bg-amber-400 { background-color: #b7791f; }
+html[data-theme='light'] .bg-emerald-50 { background-color: rgba(13, 148, 136, 0.12); }
+html[data-theme='light'] .border-emerald-200 { border-color: rgba(13, 148, 136, 0.3); }
+html[data-theme='light'] .ring-emerald-200 { --tw-ring-color: rgba(13, 148, 136, 0.3); }
+html[data-theme='light'] .text-emerald-700 { color: #0f766e; }
+html[data-theme='light'] .text-emerald-600 { color: #0d9488; }
+html[data-theme='light'] .bg-emerald-500, html[data-theme='light'] .bg-green-500 { background-color: #0d9488; }
+html[data-theme='light'] .bg-emerald-400 { background-color: #14b8a6; }
+html[data-theme='light'] .bg-red-50 { background-color: rgba(225, 29, 72, 0.1); }
+html[data-theme='light'] .border-red-200, html[data-theme='light'] .border-red-200\/80 { border-color: rgba(225, 29, 72, 0.25); }
+html[data-theme='light'] .text-red-500 { color: #e11d48; }
+html[data-theme='light'] .text-red-600 { color: #e11d48; }
+html[data-theme='light'] .text-red-700 { color: #be123c; }
+html[data-theme='light'] .hover\:text-red-600:hover { color: #be123c; }
+html[data-theme='light'] .bg-red-500 { background-color: #e11d48; }
+html[data-theme='light'] .bg-red-300 { background-color: #fda4af; }
+html[data-theme='light'] .hover\:bg-red-50:hover { background-color: rgba(225, 29, 72, 0.08); }
+html[data-theme='light'] .group:hover .group-hover\:bg-red-400 { background-color: #fb7185; }
+html[data-theme='light'] .bg-rose-50 { background-color: #fff1f2; }
+html[data-theme='light'] .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+html[data-theme='light'] .text-rose-500 { color: #f43f5e; }
+html[data-theme='light'] .text-rose-600 { color: #e11d48; }
+html[data-theme='light'] .text-rose-800 { color: #9f1239; }
+html[data-theme='light'] .text-violet-800 { color: #5b21b6; }
+html[data-theme='light'] .text-violet-700 { color: #6d5bd0; }
+html[data-theme='light'] .text-violet-400 { color: #8f83e0; }
+html[data-theme='light'] .border-violet-400 { border-color: #8f83e0; }
+html[data-theme='light'] .bg-orange-50 { background-color: rgba(242, 96, 12, 0.08); }
+html[data-theme='light'] .text-orange-700 { color: #c2410c; }
+html[data-theme='light'] .bg-lime-50 { background-color: rgba(13, 148, 136, 0.09); }
+html[data-theme='light'] .text-lime-700 { color: #14b8a6; }
+html[data-theme='light'] .bg-visitorsSoft { background-color: rgba(242, 96, 12, 0.13); }
+html[data-theme='light'] .bg-revenueSoft { background-color: rgba(75, 71, 201, 0.12); }
+html[data-theme='light'] .bg-revenueSoft\/40 { background-color: rgba(75, 71, 201, 0.06); }
+html[data-theme='light'] .bg-revenueSoft\/50 { background-color: rgba(75, 71, 201, 0.08); }
+html[data-theme='light'] .bg-revenue\/10 { background-color: rgba(75, 71, 201, 0.1); }
+html[data-theme='light'] .bg-stone-950\/80 { background-color: rgba(255, 254, 254, 0.95); }
+html[data-theme='light'] .hover\:bg-amber-400:hover { background-color: #b7791f; }
+html[data-theme='light'] .hover\:bg-red-400:hover { background-color: #fb7185; }
+html[data-theme='light'] .bg-slate-950\/70 { background-color: rgba(255, 254, 254, 0.75); }
+html[data-theme='light'] .hover\:bg-slate-900:hover { background-color: rgba(240, 238, 234, 0.9); }
+html[data-theme='light'] .bg-stone-900\/30 { background-color: rgba(30, 29, 26, 0.25); }
+html[data-theme='light'] .text-revenue { color: var(--k-rust-deep); }
 
 /* Dark theme: the semantic ink/rust tokens flip with the palette. */
-.hover\:bg-amber-400:hover { background-color: #e2b45f; }
-.hover\:bg-red-400:hover { background-color: #ff8f91; }
-.bg-slate-950\/70 { background-color: rgba(13, 12, 11, 0.7); }
-.hover\:bg-slate-900:hover { background-color: rgba(24, 22, 20, 0.9); }
-.bg-stone-900\/30 { background-color: rgba(8, 7, 6, 0.55); }
-.shadow-stone-900\/5 { --tw-shadow-color: rgba(0, 0, 0, 0.3); }
+html .hover\:bg-amber-400:hover { background-color: #e2b45f; }
+html .hover\:bg-red-400:hover { background-color: #ff8f91; }
+html .bg-slate-950\/70 { background-color: rgba(13, 12, 11, 0.7); }
+html .hover\:bg-slate-900:hover { background-color: rgba(24, 22, 20, 0.9); }
+html .bg-stone-900\/30 { background-color: rgba(8, 7, 6, 0.55); }
+html .shadow-stone-900\/5 { --tw-shadow-color: rgba(0, 0, 0, 0.3); }
 
 /* Cursor language: pointers where clicking filters or toggles something,
    a crosshair across charts (hover there snaps to the nearest bucket). */
@@ -345,7 +405,7 @@ body {
   cursor: pointer;
 }
 
-/* Refresh glyph: eases into a full circular turn, then settles — smoother
+/* Refresh glyph: eases into a full circular turn, then settles, smoother
    and calmer than a constant linear spin. */
 @keyframes kl-refresh {
   from {
@@ -376,10 +436,14 @@ a:not([href]), button:disabled {
 
 @layer components {
   .card {
-    @apply rounded-2xl border shadow-card;
+    @apply rounded-xl border;
     border-color: var(--k-border);
     background-color: var(--k-card);
     color: var(--k-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  [data-theme='light'] .card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition disabled:opacity-50;
@@ -457,25 +521,13 @@ a:not([href]), button:disabled {
   background-color: rgba(225, 29, 72, 0.1);
 }
 
-/* Minimal sidebar scrollbar: a hairline that only shows while hovering. */
+/* Completely hidden scrollbar for sidebar and compact scroll containers. */
 .kl-sidebar {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-.kl-sidebar:hover {
-  scrollbar-color: rgba(154, 150, 143, 0.35) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .kl-sidebar::-webkit-scrollbar {
-  width: 4px;
-}
-.kl-sidebar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.kl-sidebar::-webkit-scrollbar-thumb {
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-}
-.kl-sidebar:hover::-webkit-scrollbar-thumb {
-  background: rgba(154, 150, 143, 0.35);
+  display: none;
+  width: 0;
+  height: 0;
 }

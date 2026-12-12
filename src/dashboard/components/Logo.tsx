@@ -1,6 +1,6 @@
 /** Shared Kestrel bird mark used by the site and dashboard. */
 export function LogoMark({ size = 28 }: { size?: number }) {
-  return <img src="/logo.svg" width={size} height={size} alt="" aria-hidden="true" className="shrink-0 rounded-[22%]" />;
+  return <img src="/kestrel-icon.jpg" width={size} height={size} alt="" aria-hidden="true" className="shrink-0 rounded-[24%] object-cover" />;
 }
 
 export function Logo({ small = false }: { small?: boolean }) {

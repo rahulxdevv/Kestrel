@@ -257,33 +257,24 @@ export function Settings({ siteId }: { siteId: string }) {
       online={site.online ?? 0}
     >
       <div className="mx-auto max-w-6xl pb-10">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[26px] font-semibold tracking-tight">
-                  Site settings
-                </h1>
-              </div>
-              <p className="mt-0.5 truncate text-sm text-stone-500">
-                {site.name} · {site.domain}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              className="btn h-9"
-              onClick={() => navigate(`/site/${site.id}`)}
-            >
-              Back to dashboard
-            </button>
-          </div>
+        <header className="space-y-3">
+          <button
+            type="button"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-stone-200 px-3 text-[12.5px] font-medium text-stone-400 transition hover:bg-stone-100 hover:text-ink"
+            onClick={() => navigate(`/site/${site.id}`)}
+          >
+            <Icon name="chevronLeft" size={14} />
+            Back
+          </button>
+          <h1 className="text-[22px] font-semibold tracking-tight text-ink">
+            Settings for <span className="font-mono">{site.domain}</span>
+          </h1>
         </header>
 
-        <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[216px_minmax(0,1fr)]">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[216px_minmax(0,1fr)]">
           <aside className="min-w-0">
             <nav
-              className="flex gap-1 overflow-x-auto border-b border-stone-200 pb-1 lg:sticky lg:top-6 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-l lg:pb-0"
+              className="flex gap-1 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
               aria-label="Settings sections"
             >
               {TABS.map((t) => {
@@ -293,10 +284,10 @@ export function Settings({ siteId }: { siteId: string }) {
                     key={t.key}
                     onClick={() => go(t.key)}
                     aria-current={active ? "page" : undefined}
-                    className={`shrink-0 border-b-2 px-3 py-2 text-sm transition lg:-ml-px lg:w-full lg:border-b-0 lg:border-l-2 lg:px-4 lg:py-2.5 lg:text-left ${
+                    className={`shrink-0 rounded-full px-3.5 py-2 text-[13.5px] transition lg:w-full lg:text-left ${
                       active
-                        ? "border-ink font-medium text-ink"
-                        : "border-transparent text-stone-500 hover:text-ink"
+                        ? "bg-[var(--k-card-hover)] font-semibold text-ink"
+                        : "text-stone-500 hover:bg-stone-100/60 hover:text-ink"
                     }`}
                   >
                     {t.label}
@@ -359,8 +350,10 @@ export function Settings({ siteId }: { siteId: string }) {
 
       {toast && (
         <div
-          className={`fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm text-white shadow-lg ${
-            toast.kind === "error" ? "bg-red-600" : "bg-ink"
+          className={`fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm shadow-lg ${
+            toast.kind === "error"
+              ? "bg-red-600 text-white"
+              : "bg-ink text-[var(--k-paper)]"
           }`}
           role="status"
         >
@@ -766,7 +759,7 @@ function TrackingPanel({
               onClick={() => setInstallTab(t)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 installTab === t
-                  ? "bg-ink text-white"
+                  ? "bg-ink text-[var(--k-paper)]"
                   : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
               }`}
             >
@@ -1506,7 +1499,7 @@ function SharingPanel({
             </div>
             <p className="mt-0.5 text-xs leading-5 text-stone-500">
               {site.share_token
-                ? "Anyone with the link can view aggregate traffic and revenue — never individual visitors."
+                ? "Anyone with the link can view aggregate traffic and revenue, never individual visitors."
                 : "Turn it on to create a private, read-only link for clients and teammates."}
             </p>
           </div>
